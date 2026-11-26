@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>NuSpark LeadScore Builder</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -46,6 +47,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .wbox{display:flex;flex-direction:column;gap:4px}
 .wbox label{font-weight:600}
 .wbox input[type=range]{width:100%;accent-color:var(--accent)}
+.wbox.cat{flex-direction:row;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.wbox.cat input{width:18px;height:18px;accent-color:var(--accent)}
+.wbox.cat small{display:block;font-weight:400;color:var(--muted)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .tab{border-radius:999px;padding:5px 12px;font-size:.88rem}
 .tab[aria-selected=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
@@ -124,23 +128,24 @@ pre.rules{font-family:var(--f-mono);font-size:.78rem;background:var(--bg);border
   <section class="panel" id="howPanel">
     <h2>How it works</h2>
     <div class="how">
-      <div class="step"><span class="n">STEP 1</span><b>Set the weights</b><span class="small muted">Decide how much Fit, Engagement and Intent each count toward the final score.</span></div>
+      <div class="step"><span class="n">STEP 1</span><b>Pick the categories</b><span class="small muted">Choose which scores count: Fit, Engagement and Intent. Each one is scored from 0 to 10.</span></div>
       <div class="step"><span class="n">STEP 2</span><b>Pick the variables</b><span class="small muted">Turn on the signals you can track, set how important each one is, and adjust the points for each answer.</span></div>
-      <div class="step"><span class="n">STEP 3</span><b>Set the thresholds</b><span class="small muted">Choose the score that sends a lead to sales and the score that puts it in nurture.</span></div>
+      <div class="step"><span class="n">STEP 3</span><b>Set the thresholds</b><span class="small muted">Choose the total that sends a lead to sales (for example, 25 out of 30) and the total that puts it in nurture.</span></div>
       <div class="step"><span class="n">STEP 4</span><b>Test a lead</b><span class="small muted">Use the “This lead” menus to describe a lead. The score and route update instantly in the Test lead score panel.</span></div>
     </div>
     <details>
       <summary>Definitions</summary>
       <dl class="gloss">
-        <dt>Lead score</dt><dd>A 1–10 rating of how ready a lead is for sales. 10 is a perfect fit that is actively buying.</dd>
+        <dt>Lead score</dt><dd>The Fit, Engagement and Intent scores added together. Each is scored 0 to 10, so a model using all three tops out at 30. A lead scoring 9 on all three totals 27.</dd>
         <dt>Fit</dt><dd>Is this the right company and the right person? Industry, size, revenue, title, department and more.</dd>
         <dt>Engagement</dt><dd>What has this person done with you? Offers converted, pages viewed, return visits, email replies.</dd>
         <dt>Intent</dt><dd>Is the company showing signs it is ready to buy? Research topics, funding, hiring, leadership changes, website activity.</dd>
-        <dt>Weight</dt><dd>How much a category counts toward the final score. Set a weight to 0 to skip that category.</dd>
+        <dt>Category</dt><dd>Fit, Engagement or Intent. Each adds its own 0–10 score to the total. Uncheck a category to skip it.</dd>
         <dt>Importance</dt><dd>How much one variable counts inside its category: Low, Med or High. A High variable counts three times as much as a Low one.</dd>
         <dt>Points</dt><dd>The value of each answer, from 0 to 10. 10 is the best possible answer for that variable.</dd>
         <dt>Disqualifier</dt><dd>A deal-breaker, like a competitor or a job seeker. It removes the lead or subtracts points.</dd>
-        <dt>Sales</dt><dd>The score reached the sales threshold. The lead goes to the CRM, is assigned to a rep and the rep is alerted.</dd>
+        <dt>Threshold</dt><dd>The total that sends a lead to sales, set with you. Example: 25 out of 30.</dd>
+        <dt>Sales</dt><dd>The total reached the sales threshold. The lead goes to the CRM, is assigned to a rep and the rep is alerted.</dd>
         <dt>Nurture</dt><dd>Promising but not ready. The lead gets marketing follow-up until its score rises.</dd>
         <dt>Hold</dt><dd>Too early or too little known. The lead is kept and recycled later.</dd>
         <dt>Fast-track</dt><dd>A lead who asks for a demo, quote or consult goes straight to sales if the company is a good fit, whatever the total score.</dd>
@@ -152,8 +157,8 @@ pre.rules{font-family:var(--f-mono);font-size:.78rem;background:var(--bg);border
   <div class="grid">
     <main style="display:flex;flex-direction:column;gap:18px;min-width:0">
       <section class="panel">
-        <h2>1. Score weights</h2>
-        <div class="muted small">How much each part counts toward the final 1–10 score. Weights are normalized, so they always add to 100%. Set a slider to 0 to skip that category.</div>
+        <h2>1. Score categories</h2>
+        <div class="muted small">Each category is scored from 0 to 10, and the scores are added up. Uncheck a category you can’t track. The total is out of 10 for each category you use.</div>
         <div class="weights" id="weights"></div>
       </section>
 
@@ -169,8 +174,8 @@ pre.rules{font-family:var(--f-mono);font-size:.78rem;background:var(--bg);border
       <section class="panel">
         <h2>3. Routing thresholds</h2>
         <div class="thr">
-          <label for="tSales">Send to sales CRM at score ≥</label><input id="tSales" type="number" min="1" max="10" step="0.5">
-          <label for="tNurture">Marketing nurture at score ≥</label><input id="tNurture" type="number" min="1" max="10" step="0.5">
+          <label for="tSales">Send to sales CRM at total ≥</label><input id="tSales" type="number" min="1" max="30" step="1">
+          <label for="tNurture">Marketing nurture at total ≥</label><input id="tNurture" type="number" min="1" max="30" step="1">
           <label for="ftOn">Fast-track hand-raisers (demo, quote, consult) to sales when Fit ≥</label>
           <div style="display:flex;gap:8px;align-items:center"><input id="ftOn" type="checkbox" aria-label="Fast-track on"><input id="ftFit" type="number" min="0" max="10" step="0.5" aria-label="Fit minimum"></div>
         </div>
@@ -193,12 +198,12 @@ pre.rules{font-family:var(--f-mono);font-size:.78rem;background:var(--bg);border
     <aside class="side">
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Test lead score</h2><span class="example" id="exampleTag">Example lead</span></div>
-        <div class="small muted">This is the lead's score from 1 to 10. It combines Fit, Engagement and Intent using your weights, then compares the result to your thresholds to decide where the lead goes.</div>
-        <div class="score"><span class="big mono" id="final">–</span><span class="muted">/ 10</span><span id="route" class="chip hold">Hold</span></div>
+        <div class="small muted">This is the lead's total: its Fit, Engagement and Intent scores added together. The total is compared to your thresholds to decide where the lead goes.</div>
+        <div class="score"><span class="big mono" id="final">–</span><span class="muted" id="maxLbl">/ 30</span><span id="route" class="chip hold">Hold</span></div>
         <div class="gwrap"><div class="gauge" id="gauge"></div><div class="gmark" id="gmark"></div></div>
-        <div class="ticks"><span>1</span><span>5</span><span>10</span></div>
+        <div class="ticks"><span>0</span><span id="tkMid">15</span><span id="tkMax">30</span></div>
         <div class="legend small"><span><i style="background:var(--hold)"></i>Hold: below <b id="lgN">4</b>, kept and recycled</span><span><i style="background:var(--nurture)"></i>Nurture: <b id="lgN2">4</b> to <b id="lgS">7</b>, marketing follow-up</span><span><i style="background:var(--sales)"></i>Sales: <b id="lgS2">7</b> and up, sent to the CRM</span><span><i style="background:var(--ink);width:3px"></i>The black line marks this lead</span></div>
-        <div class="small muted">Below the bar, each category shows its own 0–10 score. Top drivers list the answers adding the most to the final score.</div>
+        <div class="small muted">Below the bar, each category shows its own 0–10 score. Together they make the total. Top drivers list the answers adding the most points.</div>
         <div class="bars" id="bars"></div>
         <div class="known muted" id="known"></div>
         <div><div class="small muted" style="font-weight:600">Top drivers</div><ol class="drivers" id="drivers"></ol></div>
@@ -214,8 +219,8 @@ const GROUPS=[{id:"fit",name:"Fit"},{id:"eng",name:"Engagement"},{id:"intent",na
 function O(l,p){return{l,p}}
 function V(id,g,name,hint,imp,opts){return{id,g,name,hint,imp,on:true,opts}}
 const TEMPLATE={
-  client:"",weights:{fit:40,eng:35,intent:25},
-  thresholds:{sales:7,nurture:4},fastTrack:{on:true,fitMin:6},
+  client:"",weights:{fit:1,eng:1,intent:1},
+  thresholds:{sales:25,nurture:15},fastTrack:{on:true,fitMin:6},
   vars:[
     V("industry","fit","Industry match","Is the company in the client's core ICP industries?",3,[O("Core ICP industry",10),O("Adjacent industry",6),O("Outside ICP",1),O("Unknown",0)]),
     V("size","fit","Company size","Employee count against the ICP range.",2,[O("In ICP range",10),O("Slightly outside",5),O("Far outside",1),O("Unknown",0)]),
@@ -297,15 +302,15 @@ function compute(){
     dens[g.id]=den;
     gs[g.id]=den?num/den*10:null;
   }
-  const active=GROUPS.filter(g=>(Number(model.weights[g.id])||0)>0&&gs[g.id]!=null);
-  const wsum=active.reduce((a,g)=>a+(Number(model.weights[g.id])||0),0)||1;
+  const used=GROUPS.filter(g=>(Number(model.weights[g.id])||0)>0);
+  const max=used.length*10||10;
   let base=0;
-  for(const g of active){const w=(Number(model.weights[g.id])||0)/wsum;base+=gs[g.id]*w;
-    for(const c of contrib.filter(c=>c.g===g.id))c.share=c.raw/(dens[g.id]||1)*10*w;}
+  for(const g of used){if(gs[g.id]==null)continue;base+=gs[g.id];
+    for(const c of contrib.filter(c=>c.g===g.id))c.share=c.raw/(dens[g.id]||1)*10;}
   for(const c of contrib)if(c.share==null)c.share=0;
   let pen=0,dq=false;const hits=[];
   for(const n of model.negatives){if(n.on&&lead.neg&&lead.neg[n.id]){pen+=Number(n.pen)||0;if(n.dq)dq=true;hits.push(n)}}
-  const final=Math.max(1,Math.min(10,base-pen));
+  const final=Math.max(0,Math.min(max,base-pen));
   const offer=model.vars.find(v=>v.id==="offer");
   const handRaise=offer&&offer.on&&lead.offer===0;
   let route;
@@ -318,7 +323,7 @@ function compute(){
   const thin=ko&&total&&known/total<0.25;
   if(thin&&route==="sales"&&!fast)route="nurture";
   contrib.sort((a,b)=>b.share-a.share);
-  return{gs,final,route,fast,thin,hits,known,total,top:contrib.filter(c=>c.share>0).slice(0,4)};
+  return{gs,final,max,route,fast,thin,hits,known,total,top:contrib.filter(c=>c.share>0).slice(0,4)};
 }
 const ROUTE={sales:"Sales CRM",nurture:"Nurture",hold:"Hold",dq:"Disqualified"};
 
@@ -327,9 +332,10 @@ function renderScore(){
   $("final").textContent=r.final.toFixed(1);
   const rc=$("route");rc.className="chip "+r.route;rc.textContent=ROUTE[r.route]+(r.fast?" · fast-track":"")+(r.thin&&r.route==="nurture"?" · needs data":"");
   const s=model.thresholds.sales,n=model.thresholds.nurture;
-  const pct=x=>((x-1)/9*100);
+  const pct=x=>Math.max(0,Math.min(100,x/r.max*100));
+  $("maxLbl").textContent="/ "+r.max;$("tkMid").textContent=r.max/2;$("tkMax").textContent=r.max;
   $("gauge").innerHTML=`<span style="width:${pct(n)}%;background:var(--hold);opacity:.55"></span><span style="width:${pct(s)-pct(n)}%;background:var(--nurture);opacity:.7"></span><span style="flex:1;background:var(--sales);opacity:.8"></span>`;
-  $("gmark").style.left=pct(r.final)+"%";$("lgN").textContent=n;$("lgN2").textContent=n;$("lgS").textContent=s;$("lgS2").textContent=s;
+  $("gmark").style.left=pct(r.final)+"%";$("lgN").textContent=n;$("lgN2").textContent=n;$("lgS").textContent=s-1;$("lgS2").textContent=s;
   $("bars").innerHTML=GROUPS.map(g=>{const skip=!(Number(model.weights[g.id])>0);const v=r.gs[g.id];
     const label=skip?"Skipped":(v==null?"No data":v.toFixed(1));
     return `<div class="bar"><span>${g.name}</span><div class="track"><div class="fill" style="width:${skip||v==null?0:v*10}%"></div></div><span class="mono${skip||v==null?" muted":""}" style="${skip||v==null?"font-size:.68rem":""}">${label}</span></div>`}).join("");
@@ -339,12 +345,11 @@ function renderScore(){
   renderRules();
 }
 
+const CATHINT={fit:"Right company, right person",eng:"What they've done with you",intent:"Signs they're ready to buy"};
 function renderWeights(){
-  $("weights").innerHTML=GROUPS.map(g=>`<div class="wbox"><label for="w_${g.id}">${g.name} <span class="mono muted" id="wv_${g.id}"></span></label><input type="range" id="w_${g.id}" min="0" max="100" step="5" value="${model.weights[g.id]}"></div>`).join("");
-  GROUPS.forEach(g=>{$("w_"+g.id).addEventListener("input",e=>{model.weights[g.id]=Number(e.target.value);showWeights();renderScore()})});
-  showWeights();
+  $("weights").innerHTML=GROUPS.map(g=>`<label class="wbox cat" for="w_${g.id}"><input type="checkbox" id="w_${g.id}" ${model.weights[g.id]>0?"checked":""}><span>${g.name} <span class="mono muted">0–10</span><small>${CATHINT[g.id]}</small></span></label>`).join("");
+  GROUPS.forEach(g=>{$("w_"+g.id).addEventListener("change",e=>{model.weights[g.id]=e.target.checked?1:0;renderScore()})});
 }
-function showWeights(){const sum=GROUPS.reduce((a,g)=>a+model.weights[g.id],0)||1;GROUPS.forEach(g=>{$("wv_"+g.id).textContent=Math.round(model.weights[g.id]/sum*100)+"%"})}
 
 function renderTabs(){
   const all=[...GROUPS,{id:"neg",name:"Disqualifiers"}];
@@ -358,7 +363,7 @@ function renderVars(){
   if(tab==="neg"){
     box.innerHTML=model.negatives.map(n=>`<div class="var ${n.on?"":"off"}">
       <input type="checkbox" id="non_${n.id}" ${n.on?"checked":""} aria-label="Use ${esc(n.name)}">
-      <div><div class="vname">${esc(n.name)}</div><div class="vhint">${n.dq?"Disqualifies the lead":"Subtracts points from the final score"}</div></div>
+      <div><div class="vname">${esc(n.name)}</div><div class="vhint">${n.dq?"Disqualifies the lead":"Subtracts points from the total"}</div></div>
       <div class="vctrl"><label class="small" for="npen_${n.id}">Points −</label><input type="number" id="npen_${n.id}" min="0" max="10" step="0.5" value="${n.pen}">
       <label class="small"><input type="checkbox" id="ndq_${n.id}" ${n.dq?"checked":""}> Disqualify</label>
       <label class="small"><input type="checkbox" id="nlead_${n.id}" ${lead.neg[n.id]?"checked":""}> This lead</label></div></div>`).join("");
@@ -395,7 +400,7 @@ function renderThresholds(){
   renderCrm();
 }
 ["tSales","tNurture","ftFit"].forEach(id=>$(id).addEventListener("input",()=>{
-  model.thresholds.sales=Number($("tSales").value)||7;model.thresholds.nurture=Number($("tNurture").value)||4;
+  model.thresholds.sales=Number($("tSales").value)||25;model.thresholds.nurture=Number($("tNurture").value)||15;
   model.fastTrack.fitMin=Number($("ftFit").value)||0;renderScore()}));
 const CRMS=["HubSpot","Salesforce","Pipedrive","Zoho CRM","GoHighLevel","Other CRM"];
 const LISTS={sales:["Sales-ready leads","Pipeline: New opportunity","Assigned to rep – hot","Demo requests"],
@@ -421,22 +426,21 @@ function renderCrm(){
 $("ftOn").addEventListener("change",e=>{model.fastTrack.on=e.target.checked;renderScore()});
 
 function renderRules(){
-  const sum=GROUPS.reduce((a,g)=>a+model.weights[g.id],0)||1;
-  let t=`LEAD SCORE MODEL — ${model.client||"Unnamed client"}\nScale: 1–10\n\nWEIGHTS\n`;
-  GROUPS.forEach(g=>t+=`  ${g.name}: ${Math.round(model.weights[g.id]/sum*100)}%\n`);
+  const used=GROUPS.filter(g=>model.weights[g.id]>0);
+  let t=`LEAD SCORE MODEL — ${model.client||"Unnamed client"}\nScale: total of category scores, out of ${used.length*10||10}\n\nCATEGORIES (each scored 0–10, added together)\n`;
+  GROUPS.forEach(g=>t+=`  ${g.name}: ${model.weights[g.id]>0?"used":"skipped"}\n`);
   const L=model.lists||{};const to=k=>L[k]?` → ${model.crm||"CRM"} list: ${L[k]}`:"";
-  t+=`\nROUTING\n  Score ≥ ${model.thresholds.sales}: send to sales CRM, assign rep, alert${to("sales")}\n  Score ${model.thresholds.nurture}–${model.thresholds.sales}: marketing nurture${to("nurture")}\n  Score < ${model.thresholds.nurture}: hold and recycle${to("hold")}\n`;
+  t+=`\nROUTING\n  Total ≥ ${model.thresholds.sales}: send to sales CRM, assign rep, alert${to("sales")}\n  Total ${model.thresholds.nurture}–${model.thresholds.sales-1}: marketing nurture${to("nurture")}\n  Total < ${model.thresholds.nurture}: hold and recycle${to("hold")}\n`;
   if(model.fastTrack.on)t+=`  Fast-track: demo, quote or consult request with Fit ≥ ${model.fastTrack.fitMin} goes to sales\n`;
   t+=`  Any disqualifier: disqualified${to("dq")}\n  Alert: notify NuSpark and the client when a lead moves from nurture to sales\n`;
   t+=`  Blank variables: ${model.knownOnly?"skipped (score only what we know); under 25% of signals known caps the route at nurture":"count as zero"}\n`;
-  GROUPS.forEach(g=>{if(!(Number(model.weights[g.id])>0))t+=`  ${g.name}: skipped\n`});
   GROUPS.forEach(g=>{
-    t+=`\n${g.name.toUpperCase()} (group score 0–10 = weighted average)\n`;
+    t+=`\n${g.name.toUpperCase()} (category score 0–10, from the importance-weighted variables below)\n`;
     model.vars.filter(v=>v.g===g.id&&v.on).forEach(v=>{t+=`  ${v.name} [importance ${v.imp}]: `+v.opts.map(o=>`${o.l} ${o.p}`).join(" · ")+"\n"});
   });
   t+=`\nDEDUCTIONS\n`;
-  model.negatives.filter(n=>n.on).forEach(n=>t+=`  ${n.name}: ${n.dq?"disqualify":"−"+n.pen}\n`);
-  t+=`\nLead record fields: final score, route, Fit/Engagement/Intent scores, first and latest source (UTM source, medium, campaign, content), top drivers.`;
+  model.negatives.filter(n=>n.on).forEach(n=>t+=`  ${n.name}: ${n.dq?"disqualify":"−"+n.pen+" from the total"}\n`);
+  t+=`\nLead record fields: total score, route, Fit/Engagement/Intent scores, first and latest source (UTM source, medium, campaign, content), top drivers.`;
   $("rules").textContent=t;
 }
 $("copyBtn").addEventListener("click",()=>{
@@ -452,5 +456,5 @@ $("clearLead").addEventListener("click",()=>{lead={neg:{}};markLead();renderVars
 
 $("newBtn").addEventListener("click",()=>{model=clone(TEMPLATE);lead=clone(EXAMPLE_LEAD);$("exampleTag").textContent="Example lead";renderAll();setStatus("Example model restored.")});
 $("clientName").addEventListener("input",e=>{model.client=e.target.value;renderRules()});
-renderAll();setStatus("Try it: change the weights, turn variables on or off, and test a lead.");
+renderAll();setStatus("Try it: pick the categories, turn variables on or off, and test a lead.");
 </script>
